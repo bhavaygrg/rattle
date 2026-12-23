@@ -41,7 +41,8 @@ load() {
 {
   echo "CORES=${CORES:-} REPEATS=${REPEATS:-} FILES=${FILES:-} PROGRAMS=${PROGRAMS:-}"
   echo "MIRROR=${MIRROR:-} RUN_UNDER=${RUN_UNDER:-}"
-  lscpu; lscpu --extended; head -1 /proc/meminfo; uname -r; getconf GNU_LIBC_VERSION
+  LC_ALL=C lscpu  # report.js reads the Model name field.
+  lscpu --extended; head -1 /proc/meminfo; uname -r; getconf GNU_LIBC_VERSION
   grep -s . /sys/kernel/mm/transparent_hugepage/{enabled,defrag} /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor || :
   sha256sum programs/*; load
 } > results/machine.txt
