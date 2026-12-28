@@ -107,7 +107,7 @@ def main() -> None:
     ap.add_argument("bin")
     ap.add_argument("roots", nargs="*", default=["fixtures", "bench"])
     ap.add_argument("--runs", type=int, default=5)
-    a = ap.parse_args()
+    a = ap.parse_intermixed_args()
     files = sorted(
         f.resolve()
         for r in a.roots
