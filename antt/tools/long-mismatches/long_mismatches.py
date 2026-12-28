@@ -3128,6 +3128,15 @@ else:
             (sorted(os.listdir(out)), os.listdir(os.path.join(out, "beside"))),
             (["beside", "rows.jsonl", "table.txt"], ["rows.jsonl"]),
         )
+        rejected = subprocess.run(
+            [sys.executable, __file__, *call, "--jobs", "0"], capture_output=True
+        )
+        expect(
+            "an invalid job count leaves the earlier run's rows in place",
+            rejected.returncode == 2
+            and read_rows(os.path.join(out, "rows.jsonl")) == mine,
+            True,
+        )
         os.environ["NO_REPORT_FROM"] = "other"
         with contextlib.redirect_stdout(io.StringIO()):
             status = main(call)
@@ -3268,6 +3277,8 @@ def main(argv):
             f"in all: {sum(can.values())} slips possible, {sum(would.values())} chosen before --deep; a fingerprint of those chosen: {all_names.hexdigest()[:16]}"
         )
         return 0
+    if o.jobs < 1:
+        called_incorrectly("--jobs must be a positive integer")
     if not o.antt or not o.out:
         called_incorrectly("--antt and --out are needed")
     o.antt, o.out = os.path.realpath(o.antt), os.path.realpath(o.out)

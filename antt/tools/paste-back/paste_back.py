@@ -6027,6 +6027,15 @@ else:
             f"a whole run with a script for antt ends well: {status}, {verdicts(first_run)}",
             status == 0 and len({tuple(r["span"]) for r in first_run}) == 6,
         )
+        rejected = subprocess.run(
+            [sys.executable, __file__, *call, "--jobs", "0", "--alone", "goals"],
+            capture_output=True,
+        )
+        expect(
+            "an invalid job count leaves the earlier run's rows in place",
+            rejected.returncode == 2
+            and read_rows(os.path.join(out, "rows.jsonl")) == first_run,
+        )
         with open(os.path.join(top, "list.jsonl"), "w", encoding="utf8") as f:
             for r in first_run:
                 if two_definitions[slice(*r["span"])] in ("(a b)", "d"):
@@ -7224,6 +7233,8 @@ def main(argv):
     parser.add_argument("--seconds", type=int, default=900)
     parser.add_argument("makers", nargs="+", choices=MAKERS)
     options = parser.parse_args(argv)
+    if options.jobs < 1:
+        called_incorrectly("--jobs must be a positive integer")
     if not shutil.which(options.antt):
         called_incorrectly(f"--antt {options.antt} is no program that can be run")
     if not os.path.isdir(options.tree):
